@@ -1,6 +1,6 @@
 #!/bin/bash
 # Testes da fonte ERP (dados / ambos / documento / fora do escopo) contra a URL pública
-U=${1:-https://company-brain-demo-seven.vercel.app}; OUT=${2:-/workspace/company-brain-mvp/eval_erp_out.jsonl}; : > $OUT
+U=${1:-https://company-brain-demo-seven.vercel.app}; OUT=${2:-eval_erp_out.jsonl}; : > "$OUT"
 while IFS= read -r q; do
   s=$(date +%s.%N)
   r=$(curl -s -X POST $U/api/chat -H 'content-type: application/json' --data "$(python3 -c 'import json,sys;print(json.dumps({"question":sys.argv[1]}))' "$q")")
@@ -27,6 +27,6 @@ for l in open(sys.argv[1]):
     s=j.get('sql') or {}
     if s: print('SQL:', s.get('sql'), '| erro:', s.get('error'))
     for c in j.get('citations',[]):
-        if c.get('kind')=='erp': print('ERP:', c['columns'], c['rows'][:12], c['rowCount'])
+        if c.get('kind')=='erp': print('ERP:', c.get('tables'), f"{c.get('rowCount')} linha(s)", '| SQL:', c.get('sql'))
         else: print('DOC:', c.get('docTitle'), c.get('page'))
 P

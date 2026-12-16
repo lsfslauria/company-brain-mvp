@@ -19,14 +19,19 @@ URL pública: https://company-brain-demo-seven.vercel.app  (projeto Vercel `comp
 
 ## Redeploy
 `scripts/deploy-files.sh` → upload_file de cada arquivo alterado (Vercel MCP) → create_deployment (project company-brain-demo, target production) com sha/size.
-Modelos configuráveis por env: ANSWER_MODEL, ANSWER_FALLBACK_MODEL, FAST_MODEL, EMBED_MODEL, RERANK_MODEL, MIN_RERANK_SCORE. AI_GATEWAY_API_KEY opcional (OIDC é usado por padrão).
+Modelos configuráveis por env (listas separadas por vírgula): `ANSWER_MODELS`, `FAST_MODELS`, `SQL_MODELS`, `EMBED_MODELS`, `RERANK_MODELS`, além de `MIN_RERANK_SCORE`, `REQUEST_DEADLINE_MS` e `KW_MIN_SCORE`. `AI_GATEWAY_API_KEY` opcional (OIDC é usado por padrão).
+Requisito de runtime: Node `>=22.13` (para `node:sqlite` sem flag experimental).
+
+## Testes e CI
+- Suíte local: `npm test` (`node --test tests/*.test.mjs`)
+- Workflows em `.github/workflows/`: `ci.yml` (testes + checagem de sintaxe) e `pr-review.yml` (revisão automática de PRs via `code-review-agent`, requer secret `GEMINI_API_KEY`).
 
 ## Status 15/11/2026 (plano free do AI Gateway)
 - Plano free: Claude/GPT-6 bloqueados ("Free tier users do not have access to this model"); limite de 5 req/min por modelo.
 - Cadeias de modelos com fallback automático (lib/gateway.mjs, CHAINS): resposta = claude-sonnet-5.5 → gpt-6.1-sol → gpt-5.2 (em uso) → gpt-5 → gemini-2.5-flash → gpt-4.1;
   rápido/roteador = claude-haiku-5.5 → gpt-4.1-mini (em uso); sql = claude-sonnet-5.5 → gpt-4.1 (em uso) → gpt-5-mini → gemini-2.5-flash → gpt-4.1-mini (modelo separado para dividir o limite de 5 req/min); embeddings = cohere/embed-v5.0-fast (índice pré-gerado no build); rerank = cohere/rerank-v5-fast → v4-fast → v3.5 → voyage.
 - Ao comprar créditos (plano pago) o app passa a usar Claude Sonnet 5.5 sozinho, sem mudar código.
-- Diagnóstico: /api/probe?k=<PROBE_KEY> (env sensível no projeto; chave local em .probe_key). Teste: SLEEP=8 scripts/eval.sh (documentos) · SLEEP=15 scripts/eval_erp.sh (ERP: dados/ambos/documento/fora do escopo → eval_erp_out.jsonl)
+- Diagnóstico: `/api/probe` enviando header `x-probe-key: <PROBE_KEY>` (env sensível no projeto; chave local em `.probe_key`). Teste: `SLEEP=8 scripts/eval.sh` (documentos) · `SLEEP=15 scripts/eval_erp.sh` (ERP: dados/ambos/documento/fora do escopo → `eval_erp_out.jsonl`)
 
 ## Fonte ERP (15/11/2026)
 - Regerar a base: `python3 scripts/gen_erp.py` → `data/erp_seed.sql` (incluir no deploy). Env opcional: SQL_MODELS, SQL_TIMEOUT_MS.

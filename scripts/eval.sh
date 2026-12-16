@@ -1,6 +1,6 @@
 #!/bin/bash
 # Roda as perguntas de teste contra a URL pública e salva as respostas
-U=${1:-https://company-brain-demo-seven.vercel.app}; OUT=${2:-/workspace/company-brain-mvp/eval_out.jsonl}; : > $OUT
+U=${1:-https://company-brain-demo-seven.vercel.app}; OUT=${2:-eval_out.jsonl}; : > "$OUT"
 while IFS= read -r q; do
   curl -s -X POST $U/api/chat -H 'content-type: application/json' --data "$(python3 -c 'import json,sys;print(json.dumps({"question":sys.argv[1]}))' "$q")" >> $OUT; echo >> $OUT; sleep ${SLEEP:-0}
 done <<'Q'
