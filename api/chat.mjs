@@ -7,6 +7,12 @@ export async function POST(request) {
   if (!q) return Response.json({ error: 'Pergunta vazia' }, { status: 400 });
   const token = tokenFrom(request);
   if (!token) return Response.json({ error: 'IA não configurada: defina AI_GATEWAY_API_KEY ou rode na Vercel (OIDC).' }, { status: 500 });
-  try { return Response.json(await answer(q, Array.isArray(body.history) ? body.history : [], token)); }
+  const history = Array.isArray(body?.history)
+    ? body.history
+        .filter(m => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
+        .slice(-4)
+        .map(m => ({ role: m.role, content: m.content.slice(0, 1000) }))
+    : [];
+  try { return Response.json(await answer(q, history, token)); }
   catch (e) { console.error(e); return Response.json({ error: 'Falha ao consultar a IA. Tente novamente.', detail: String(e.message).slice(0, 300) }, { status: 502 }); }
 }
