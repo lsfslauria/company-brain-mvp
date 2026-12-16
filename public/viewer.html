@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#000">
+<title>Documento · Company Brain</title>
+<style>
+html,body{margin:0;background:#000;color:#eee;font:14px -apple-system,BlinkMacSystemFont,Inter,Segoe UI,Roboto,sans-serif}
+header{position:sticky;top:0;z-index:2;display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 14px;background:rgba(0,0,0,.92);border-bottom:1px solid #1d1d20}
+.t{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#bbb;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav{display:flex;gap:6px;align-items:center;flex:0 0 auto}
+button,a.btn{background:#111;color:#eee;border:1px solid #2a2a2e;border-radius:8px;padding:6px 10px;font-size:13px;text-decoration:none;cursor:pointer}
+#pg{min-width:70px;text-align:center;color:#999;font-size:12px}
+#wrap{display:flex;justify-content:center;padding:12px}
+canvas{max-width:100%;height:auto;background:#fff;border-radius:4px;box-shadow:0 0 0 1px #222}
+#msg{color:#888;text-align:center;padding:40px}
+</style></head><body>
+<header><div class="t" id="title">Carregando…</div><div class="nav"><button id="prev">‹</button><span id="pg"></span><button id="next">›</button><a class="btn" id="raw" target="_blank">PDF</a></div></header>
+<div id="msg">Carregando documento…</div><div id="wrap"><canvas id="cv"></canvas></div>
+<script type="module">
+import * as pdfjsLib from 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs';
+pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
+const DOCS={pd:{f:'LMI_PD_Series_DataSheet.pdf',t:'Data Sheet LMI PD Series'},cat:{f:'LMI_Catalogo_2022.pdf',t:'Catálogo LMI 2022'}};
+const p=new URLSearchParams(location.search);const d=DOCS[p.get('doc')]||DOCS.pd;let page=parseInt(p.get('page')||'1',10);
+const url='/docs/'+d.f;document.getElementById('raw').href=url+'#page='+page;document.title=d.t+' · p. '+page;
+document.getElementById('title').textContent=d.t;
+const pdf=await pdfjsLib.getDocument({url,rangeChunkSize:262144}).promise;document.getElementById('msg').remove();
+async function render(){page=Math.max(1,Math.min(pdf.numPages,page));const pg=await pdf.getPage(page);
+ const w=Math.min(window.innerWidth-24,1100);const v0=pg.getViewport({scale:1});const scale=(w/v0.width)*(window.devicePixelRatio||1);
+ const vp=pg.getViewport({scale});const cv=document.getElementById('cv');cv.width=vp.width;cv.height=vp.height;cv.style.width=(vp.width/(window.devicePixelRatio||1))+'px';
+ await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
+ document.getElementById('pg').textContent=`pág. ${page}/${pdf.numPages}`;document.getElementById('raw').href=url+'#page='+page;
+ history.replaceState(null,'',`?doc=${p.get('doc')||'pd'}&page=${page}`);}
+document.getElementById('prev').onclick=()=>{page--;render()};document.getElementById('next').onclick=()=>{page++;render()};
+await render();
+</script></body></html>

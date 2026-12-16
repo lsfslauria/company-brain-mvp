@@ -1,0 +1,30 @@
+{
+ "$schema": "https://openapi.vercel.sh/vercel.json",
+ "buildCommand": "node scripts/build-index.mjs",
+ "outputDirectory": "public",
+ "installCommand": "true",
+ "functions": {
+  "api/chat.mjs": {
+   "includeFiles": "{data,lib}/**",
+   "maxDuration": 60
+  },
+  "api/status.mjs": {
+   "includeFiles": "{data,lib}/**"
+  },
+  "api/probe.mjs": {
+   "includeFiles": "lib/**",
+   "maxDuration": 60
+  }
+ },
+ "headers": [
+  {
+   "source": "/docs/(.*)",
+   "headers": [
+    {
+     "key": "Cache-Control",
+     "value": "public, max-age=86400"
+    }
+   ]
+  }
+ ]
+}
